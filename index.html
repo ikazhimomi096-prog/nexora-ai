@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXORA AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#0b1020;color:white;
+ font-family:Arial,sans-serif;padding:22px;
+}
+header{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:bold;color:#9b8cff}
+.tag{color:#aeb6ce;font-size:13px}
+h1{font-size:29px;margin-top:38px}
+p{color:#aeb6ce;line-height:1.5}
+.card{
+ background:#171f35;border:1px solid #303b58;
+ border-radius:17px;padding:19px;margin:15px 0;
+}
+button,a{
+ display:inline-block;border:0;border-radius:11px;
+ padding:13px 17px;font-size:15px;
+ background:#7966ed;color:white;
+ text-decoration:none;cursor:pointer;
+}
+.secondary{background:#28334e}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid .card{margin:0}
+.status{color:#8de4b0;font-size:13px}
+footer{text-align:center;color:#77829c;margin-top:35px;font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">NEXORA AI</div>
+ <div class="tag">Your AI companion</div>
+</header>
+
+<h1>See. Listen. Understand.</h1>
+<p>One place for multiple AI experiences.</p>
+
+<div class="card">
+ <h2>Screen Intelligence</h2>
+ <p>Share your screen when supported to let NEXORA help you understand what you're viewing.</p>
+ <button onclick="shareScreen()">Share Screen</button>
+ <p id="screenStatus" class="status">Screen sharing is off.</p>
+</div>
+
+<div class="card">
+ <h2>Voice Assistant</h2>
+ <p>Talk to your assistant using your voice.</p>
+ <button onclick="startVoice()">🎙 Start Speaking</button>
+ <p id="voiceText">Your speech will appear here.</p>
+</div>
+
+<h2>AI Services</h2>
+<div class="grid">
+ <div class="card">
+  <h3>ChatGPT</h3>
+  <p>Open ChatGPT's official service.</p>
+  <a href="https://chatgpt.com/" target="_blank">Open ChatGPT</a>
+ </div>
+ <div class="card">
+  <h3>AI Fiesta</h3>
+  <p>Dedicated access to AI Fiesta.</p>
+  <button class="secondary" onclick="alert('Official AI Fiesta integration will be configured in a later step.')">Coming next</button>
+ </div>
+</div>
+
+<footer>NEXORA AI · Early Development</footer>
+
+<script>
+async function shareScreen(){
+ const status=document.getElementById("screenStatus");
+ if(!navigator.mediaDevices?.getDisplayMedia){
+  status.textContent="Screen sharing is not supported in this browser.";
+  return;
+ }
+ try{
+  const stream=await navigator.mediaDevices.getDisplayMedia({video:true});
+  status.textContent="Screen sharing is active.";
+  stream.getVideoTracks()[0].onended=()=>{
+   status.textContent="Screen sharing stopped.";
+  };
+ }catch(e){
+  status.textContent="Screen sharing cancelled or unavailable.";
+ }
+}
+
+function startVoice(){
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){
+  document.getElementById("voiceText").textContent="Voice recognition is not supported in this browser.";
+  return;
+ }
+ const recognition=new SpeechRecognition();
+ recognition.lang="en-IN";
+ recognition.onresult=(event)=>{
+  document.getElementById("voiceText").textContent=
+  event.results[0][0].transcript;
+ };
+ recognition.onerror=()=>{
+  document.getElementById("voiceText").textContent="Voice input unavailable.";
+ };
+ recognition.start();
+}
+</script>
+
+</body>
+</html>

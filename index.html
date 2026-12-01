@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d19">
 <title>NEXORA AI</title>
 
 <style>
@@ -25,15 +26,18 @@ header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 17px;
+  padding: 0 14px;
   border-bottom: 1px solid #202941;
   background: #0c1323;
+  position: sticky;
+  top: 0;
+  z-index: 5;
 }
 
 .header-left, .header-right {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
 }
 
 .logo {
@@ -44,7 +48,7 @@ header {
 }
 
 .brand {
-  font-size: 19px;
+  font-size: 18px;
   font-weight: bold;
   letter-spacing: 1px;
 }
@@ -58,8 +62,17 @@ header {
   padding: 7px;
 }
 
+#service {
+  background: #172137;
+  border: 1px solid #34415d;
+  color: white;
+  border-radius: 10px;
+  padding: 8px;
+  max-width: 115px;
+}
+
 main {
-  min-height: calc(100vh - 145px);
+  min-height: calc(100vh - 150px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -85,13 +98,36 @@ h1 {
   font-size: 16px;
 }
 
+#chat {
+  width: 100%;
+  max-width: 750px;
+  margin: 0 auto;
+  padding: 10px 15px 180px;
+}
+
+.message {
+  padding: 13px 16px;
+  margin: 12px 0;
+  border-radius: 15px;
+  background: #172137;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.user-message {
+  background: #29365a;
+  margin-left: 12%;
+}
+
 footer {
   position: fixed;
   bottom: 0;
   left: 0;
   width: 100%;
-  padding: 12px 12px 20px;
+  padding: 12px 12px 18px;
   background: linear-gradient(transparent, #080d19 25%);
+  z-index: 4;
 }
 
 .composer {
@@ -100,7 +136,7 @@ footer {
   background: #172137;
   border: 1px solid #34415d;
   border-radius: 25px;
-  padding: 10px;
+  padding: 9px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -140,7 +176,7 @@ footer {
 .menu {
   display: none;
   position: absolute;
-  bottom: 78px;
+  bottom: 80px;
   left: 15px;
   background: #18233a;
   border: 1px solid #34415d;
@@ -167,15 +203,6 @@ footer {
   background: #293650;
 }
 
-#service {
-  background: #172137;
-  border: 1px solid #34415d;
-  color: white;
-  border-radius: 10px;
-  padding: 8px;
-  max-width: 115px;
-}
-
 #status {
   color: #9daac3;
   font-size: 12px;
@@ -183,29 +210,10 @@ footer {
   margin-top: 8px;
 }
 
-#chat {
-  width: 100%;
-  max-width: 750px;
-  text-align: left;
-  margin-bottom: 160px;
-}
-
-.message {
-  padding: 13px 16px;
-  margin: 12px 0;
-  border-radius: 15px;
-  background: #172137;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-.user-message {
-  background: #29365a;
-  margin-left: 12%;
-}
-
 @media(max-width: 500px) {
-  .brand { font-size: 17px; }
+  .brand { font-size: 16px; }
+  header { padding: 0 9px; }
+  .header-left, .header-right { gap: 6px; }
   main { padding: 15px; }
 }
 </style>
@@ -265,21 +273,56 @@ footer {
 
   <p id="status">See. Listen. Understand.</p>
 
-  <input type="file" id="photoInput" accept="image/*" multiple hidden>
+  <input type="file" id="photoInput"
+    accept="image/*" multiple hidden>
   <input type="file" id="fileInput" hidden>
-  <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
+  <input type="file" id="cameraInput"
+    accept="image/*" capture="environment" hidden>
 </footer>
 
-<script>let aiGenerator = null;
+<script>
+let aiGenerator = null;
 let aiLoading = false;
+let conversation = [
+  {
+    role: "system",
+    content: "You are NEXORA AI, a helpful, clear and friendly assistant."
+  }
+];
+
+function toggleMenu() {
+  const menu = document.getElementById("toolsMenu");
+  menu.style.display =
+    menu.style.display === "block" ? "none" : "block";
+}
+
+function addMessage(text, type) {
+  document.getElementById("welcome").style.display = "none";
+
+  const chat = document.getElementById("chat");
+  const item = document.createElement("div");
+
+  item.className = "message " +
+    (type === "user" ? "user-message" : "");
+
+  item.textContent = text;
+  chat.appendChild(item);
+
+  window.scrollTo({
+    top: document.body.scrollHeight,
+    behavior: "smooth"
+  });
+
+  return item;
+}
 
 async function loadAI() {
   if (aiGenerator) return aiGenerator;
-  if (aiLoading) return null;
+  if (aiLoading) throw new Error("The AI is already loading.");
 
   aiLoading = true;
   document.getElementById("status").textContent =
-    "Loading temporary AI model...";
+    "Downloading temporary AI model...";
 
   try {
     const { pipeline } = await import(
@@ -293,37 +336,15 @@ async function loadAI() {
     );
 
     document.getElementById("status").textContent =
-      "Temporary AI model ready.";
+      "NEXORA AI is ready.";
+
     return aiGenerator;
-  } catch (error) {
-    document.getElementById("status").textContent =
-      "AI could not load: " + error.message;
-    return null;
   } finally {
     aiLoading = false;
   }
 }
-function toggleMenu() {
-  const menu = document.getElementById("toolsMenu");
-  menu.style.display =
-    menu.style.display === "block" ? "none" : "block";
-}
 
-function addMessage(text, type) {
-  const chat = document.getElementById("chat");
-  const welcome = document.getElementById("welcome");
-
-  welcome.style.display = "none";
-
-  const item = document.createElement("div");
-  item.className = "message " +
-    (type === "user" ? "user-message" : "");
-
-  item.textContent = text;
-  chat.appendChild(item);
-}
-
-function sendMessage() {
+async function sendMessage() {
   const input = document.getElementById("message");
   const text = input.value.trim();
 
@@ -335,55 +356,77 @@ function sendMessage() {
   input.value = "";
 
   if (service === "ChatGPT") {
-    addMessage("Opening the official ChatGPT service. Sign in there to chat.", "ai");
+    addMessage("Opening the official ChatGPT website.", "ai");
     window.open("https://chatgpt.com/", "_blank");
-  } else if (service === "AI Fiesta") {
-    addMessage("AI Fiesta integration is not connected yet.", "ai");
-  } else {
-    addMessage("NEXORA interface is working! The independent AI engine will be connected in a later development step.", "ai");
+    return;
   }
-}
 
-function newChat() {
-  document.getElementById("chat").innerHTML = "";
-  document.getElementById("welcome").style.display = "flex";
-  document.getElementById("toolsMenu").style.display = "none";
-}
+  if (service === "AI Fiesta") {
+    addMessage("AI Fiesta is not connected yet.", "ai");
+    return;
+  }
 
-function openService() {
-  document.getElementById("service").focus();
-  toggleMenu();
-}
+  const replyBox = addMessage("Thinking...", "ai");
 
-async function shareScreen() {
   try {
-    if (!navigator.mediaDevices ||
-        !navigator.mediaDevices.getDisplayMedia) {
-      throw new Error("Screen sharing is not supported in this browser.");
-    }
+    const generator = await loadAI();
 
-    const stream = await navigator.mediaDevices.getDisplayMedia({
-      video: true
+    conversation.push({
+      role: "user",
+      content: text
+    });
+
+    const result = await generator(conversation, {
+      max_new_tokens: 180,
+      do_sample: false
+    });
+
+    const generated = result[0].generated_text;
+    const lastMessage = Array.isArray(generated)
+      ? generated[generated.length - 1]
+      : null;
+
+    const reply = lastMessage && lastMessage.content
+      ? lastMessage.content
+      : String(generated);
+
+    replyBox.textContent = reply;
+
+    conversation.push({
+      role: "assistant",
+      content: reply
     });
 
     document.getElementById("status").textContent =
-      "Screen sharing is active. Use your browser controls to stop.";
+      "See. Listen. Understand.";
 
-    stream.getVideoTracks()[0].onended = () => {
-      document.getElementById("status").textContent =
-        "Screen sharing stopped.";
-    };
+    speakReply(reply);
+
   } catch (error) {
-    document.getElementById("status").textContent =
-      error.message || "Screen sharing was cancelled.";
-  }
+    replyBox.textContent =
+      "Sorry, NEXORA could not respond. " + error.message;
 
-  document.getElementById("toolsMenu").style.display = "none";
+    document.getElementById("status").textContent =
+      "AI loading or response error.";
+  }
+}
+
+function speakReply(text) {
+  if (!("speechSynthesis" in window)) return;
+
+  window.speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "en-IN";
+  speech.rate = 1;
+
+  window.speechSynthesis.speak(speech);
 }
 
 function startVoice() {
   const Recognition =
-    window.SpeechRecognition || window.webkitSpeechRecognition;
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
 
   if (!Recognition) {
     document.getElementById("status").textContent =
@@ -393,9 +436,13 @@ function startVoice() {
 
   const recognition = new Recognition();
   recognition.lang = "en-IN";
+  recognition.interimResults = false;
+
   recognition.onresult = event => {
     document.getElementById("message").value =
       event.results[0][0].transcript;
+    document.getElementById("status").textContent =
+      "Voice captured. Tap send to continue.";
   };
 
   recognition.onerror = () => {
@@ -404,9 +451,64 @@ function startVoice() {
   };
 
   recognition.start();
+
   document.getElementById("status").textContent =
     "Listening...";
+
   document.getElementById("toolsMenu").style.display = "none";
+}
+
+async function shareScreen() {
+  try {
+    if (!navigator.mediaDevices ||
+        !navigator.mediaDevices.getDisplayMedia) {
+      throw new Error("Screen sharing is not supported here.");
+    }
+
+    const stream =
+      await navigator.mediaDevices.getDisplayMedia({
+        video: true
+      });
+
+    document.getElementById("status").textContent =
+      "Screen sharing is active. Stop it using browser controls.";
+
+    stream.getVideoTracks()[0].onended = () => {
+      document.getElementById("status").textContent =
+        "Screen sharing stopped.";
+    };
+
+  } catch (error) {
+    document.getElementById("status").textContent =
+      error.message || "Screen sharing cancelled.";
+  }
+
+  document.getElementById("toolsMenu").style.display = "none";
+}
+
+function openService() {
+  document.getElementById("service").focus();
+  document.getElementById("toolsMenu").style.display = "none";
+}
+
+function newChat() {
+  document.getElementById("chat").innerHTML = "";
+  document.getElementById("welcome").style.display = "flex";
+  document.getElementById("toolsMenu").style.display = "none";
+
+  conversation = [
+    {
+      role: "system",
+      content: "You are NEXORA AI, a helpful, clear and friendly assistant."
+    }
+  ];
+
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+
+  document.getElementById("status").textContent =
+    "New conversation started.";
 }
 
 ["photoInput", "fileInput", "cameraInput"].forEach(id => {
@@ -414,8 +516,14 @@ function startVoice() {
     const files = event.target.files;
 
     if (files.length) {
-      addMessage("Selected: " +
-        Array.from(files).map(file => file.name).join(", "), "user");
+      addMessage(
+        "Selected: " +
+        Array.from(files).map(file => file.name).join(", "),
+        "user"
+      );
+
+      document.getElementById("status").textContent =
+        "Files selected. File analysis is not connected yet.";
     }
 
     event.target.value = "";
@@ -426,4 +534,5 @@ function startVoice() {
 
 </body>
 </html>
+
 

@@ -270,7 +270,39 @@ footer {
   <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
 </footer>
 
-<script>
+<script>let aiGenerator = null;
+let aiLoading = false;
+
+async function loadAI() {
+  if (aiGenerator) return aiGenerator;
+  if (aiLoading) return null;
+
+  aiLoading = true;
+  document.getElementById("status").textContent =
+    "Loading temporary AI model...";
+
+  try {
+    const { pipeline } = await import(
+      "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2"
+    );
+
+    aiGenerator = await pipeline(
+      "text-generation",
+      "onnx-community/Qwen2.5-0.5B-Instruct",
+      { dtype: "q4" }
+    );
+
+    document.getElementById("status").textContent =
+      "Temporary AI model ready.";
+    return aiGenerator;
+  } catch (error) {
+    document.getElementById("status").textContent =
+      "AI could not load: " + error.message;
+    return null;
+  } finally {
+    aiLoading = false;
+  }
+}
 function toggleMenu() {
   const menu = document.getElementById("toolsMenu");
   menu.style.display =

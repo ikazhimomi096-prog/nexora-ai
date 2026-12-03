@@ -331,9 +331,9 @@ async function loadAI() {
     );
 
     aiGenerator = await pipeline(
-      "text-generation",
-      "onnx-community/SmolLM2-135M-Instruct-ONNX-MHA",
-      { dtype: "q4" }
+  "text-generation",
+  "onnx-community/SmolLM2-135M-Instruct-ONNX-MHA"
+);
     );
 
     document.getElementById("status").textContent =

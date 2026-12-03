@@ -279,7 +279,7 @@ const welcomeEl = document.getElementById("welcome");
 const serviceEl = document.getElementById("service");
 
 let aiGenerator = null;
-let loadingModel = false;
+let aiLoadingPromise = null;
 let conversation = [];
 
 function addMessage(text, type) {
@@ -295,31 +295,40 @@ function addMessage(text, type) {
 
   return div;
 }
+function loadAI() {
+  if (aiGenerator) return Promise.resolve(aiGenerator);
 
-async function loadAI() {
-  if (aiGenerator || loadingModel) return;
+  if (aiLoadingPromise) return aiLoadingPromise;
 
-  loadingModel = true;
   statusEl.textContent = "Loading AI...";
 
-  try {
+  aiLoadingPromise = (async () => {
     const { pipeline } = await import(
       "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2"
     );
 
-    aiGenerator = await pipeline(
+    const generator = await pipeline(
       "text-generation",
       "onnx-community/SmolLM2-135M-Instruct-ONNX-MHA"
     );
 
+    if (typeof generator !== "function") {
+      throw new Error("AI pipeline did not initialize correctly.");
+    }
+
+    aiGenerator = generator;
     statusEl.textContent = "NEXORA ready";
-  } catch (error) {
-    console.error("Model loading error:", error);
+
+    return aiGenerator;
+  })().catch(error => {
     statusEl.textContent = "AI unavailable";
     throw error;
-  } finally {
-    loadingModel = false;
-  }
+  }).finally(() => {
+    aiLoadingPromise = null;
+  });
+
+  return aiLoadingPromise;
+}  }
 }
 
 async function sendMessage() {

@@ -156,10 +156,14 @@ function loadAI() {
     if (typeof pipeline !== "function") {
       throw new Error("Transformers.js pipeline was not found.");
     }
-    const generator = await pipeline("text-generation", "onnx-community/SmolLM2-135M-Instruct-ONNX-MHA", { dtype: "q4f16" });
-    if (typeof generator !== "function") {
-      throw new Error("The model pipeline did not initialize correctly.");
-    }
+    const generator = await pipeline("text-generation", "onnx-community/SmolLM2-135M-Instruct-ONNX-MHA", {
+  dtype: "q4f16",
+  session_options: { enableMemPattern: false }
+});
+if (typeof generator !== "function") {
+  throw new Error("The model pipeline did not initialize correctly.");
+}
+    
     aiGenerator = generator;
     statusEl.textContent = "NEXORA ready";
     return aiGenerator;

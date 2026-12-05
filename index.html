@@ -126,103 +126,154 @@ const fileInput = document.getElementById("fileInput");
 const screenArea = document.getElementById("screenArea");
 const screenVideo = document.getElementById("screenVideo");
 
-const MODEL_ID = "onnx-community/SmolLM2-135M-Instruct-ONNX-MHA";
+const MODEL_ID = "onnx-community/Qwen2.5-0.5B-Instruct";
 let aiGenerator = null;
 let aiLoadingPromise = null;
 let conversation = [
 { role: "system", content: "You are NEXORA, an intelligent AI assistant. Answer the user's exact question directly. Be accurate, clear, helpful and concise. For simple maths, calculate the answer. For greetings, greet naturally. Never invent a different question or discuss translations unless asked." }
 ];
-let screenStream = null;
+
+  promptEl.valulet screenStream = null;
 
 function addMessage(text, type) {
   welcomeEl.style.display = "none";
+
   const div = document.createElement("div");
   div.className = "message " + type;
   div.textContent = text;
+
   messagesEl.appendChild(div);
   chatEl.scrollTop = chatEl.scrollHeight;
+
   return div;
 }
 
 function loadAI() {
-  if (aiGenerator) return Promise.resolve(aiGenerator);
-  if (aiLoadingPromise) return aiLoadingPromise;
+  if (aiGenerator) {
+    return Promise.resolve(aiGenerator);
+  }
+
+  if (aiLoadingPromise) {
+    return aiLoadingPromise;
+  }
 
   statusEl.textContent = "Loading AI...";
+
   aiLoadingPromise = (async () => {
     const { pipeline } = await import(
       "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2"
     );
+
     if (typeof pipeline !== "function") {
       throw new Error("Transformers.js pipeline was not found.");
     }
-    const generator = await pipeline("text-generation", "onnx-community/SmolLM2-135M-Instruct-ONNX-MHA", {
-  dtype: "q4f16",
-  session_options: { enableMemPattern: false }
-});
-if (typeof generator !== "function") {
-  throw new Error("The model pipeline did not initialize correctly.");
-}
-    
+
+    const generator = await pipeline(
+      "text-generation",
+      MODEL_ID,
+      { dtype: "q4" }
+    );
+
+    if (typeof generator !== "function") {
+      throw new Error("The model pipeline did not initialize correctly.");
+    }
+
     aiGenerator = generator;
     statusEl.textContent = "NEXORA ready";
-    return aiGenerator;
+
+    return generator;
   })().catch(error => {
     statusEl.textContent = "AI unavailable";
     throw error;
   }).finally(() => {
     aiLoadingPromise = null;
   });
+
   return aiLoadingPromise;
 }
 
 async function sendMessage() {
   const text = promptEl.value.trim();
+
   if (!text || sendBtn.disabled) return;
 
   if (serviceEl.value === "chatgpt") {
     window.open("https://chatgpt.com/", "_blank", "noopener");
-    addMessage("ChatGPT opened in a new tab. This is a separate service.", "ai");
-    return;
-  }
-  if (serviceEl.value === "fiesta") {
-    addMessage("AI Fiesta is not connected to NEXORA yet.", "ai");
+    addMessage(
+      "ChatGPT opened in a new tab. This is a separate service.",
+      "ai"
+    );
     return;
   }
 
-  promptEl.value = "";
+  if (serviceEl.value === "fiesta") {
+    addMessage(
+      "AI Fiesta is not connected to NEXORA yet.",
+      "ai"
+    );
+    return;
+  }
+promptEl.value = "";
   promptEl.style.height = "auto";
+
   addMessage(text, "user");
+
   const reply = addMessage("Preparing NEXORA...", "ai");
   sendBtn.disabled = true;
+
+  const userMessage = {
+    role: "user",
+    content: text
+  };
 
   try {
     const generator = await loadAI();
     statusEl.textContent = "Generating...";
-    conversation.push({ role: "user", content: text });
 
-    const result = await generator(text, {
-      max_new_tokens: 120,
+    conversation.push(userMessage);
+
+    const result = await generator(conversation, {
+      max_new_tokens: 128,
       do_sample: false
     });
 
     const generated = result?.[0]?.generated_text;
     let answer = "";
+
     if (Array.isArray(generated)) {
-      answer = generated[generated.length - 1]?.content || "";
+      answer = generated.at(-1)?.content || "";
     } else if (typeof generated === "string") {
       answer = generated;
     }
+
     answer = answer.trim();
-    if (!answer) answer = "I couldn't generate a reply. Please try again.";
+
+    if (!answer) {
+      throw new Error("The model returned an empty response.");
+    }
 
     reply.textContent = answer;
-    conversation.push({ role: "assistant", content: answer });
+
+    conversation.push({
+      role: "assistant",
+      content: answer
+    });
+
     statusEl.textContent = "NEXORA ready";
+
   } catch (error) {
     console.error("NEXORA error:", error);
-    reply.textContent = "NEXORA couldn't respond: " + (error?.message || String(error));
+
+    if (conversation.at(-1) === userMessage) {
+      conversation.pop();
+    }
+
+    reply.textContent =
+      "NEXORA couldn't respond: " +
+      (error?.message || String(error));
+
     statusEl.textContent = "Connection error";
+
   } finally {
     sendBtn.disabled = false;
   }

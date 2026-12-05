@@ -5,320 +5,163 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080d19">
 <title>NEXORA AI</title>
-
 <style>
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
+* { box-sizing: border-box; }
 body {
-  background: #080d19;
-  color: #f5f6ff;
+  margin: 0; height: 100vh; height: 100dvh; overflow: hidden;
+  display: flex; flex-direction: column;
+  background: #080d19; color: #f5f6ff;
   font-family: Arial, sans-serif;
-  height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
 }
-
 header {
-  height: 65px;
-  padding: 0 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  min-height: 65px; padding: 0 16px; display: flex;
+  align-items: center; justify-content: space-between; gap: 12px;
   border-bottom: 1px solid #20283b;
 }
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-
-.brand img {
-  width: 36px;
-  height: 36px;
-  object-fit: contain;
-}
-
-.brand-name {
-  font-size: 19px;
-  font-weight: bold;
-}
-
-.brand-name span {
-  color: #65baff;
-}
-
-.header-right {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
+.brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.brand img { width: 36px; height: 36px; object-fit: contain; }
+.brand-name { font-size: 19px; font-weight: bold; white-space: nowrap; }
+.brand-name span { color: #65baff; }
+.header-right { display: flex; align-items: center; gap: 9px; }
+#status { max-width: 125px; color: #9aa8c0; font-size: 11px; text-align: right; }
 select {
-  background: #151d30;
-  color: white;
-  border: 1px solid #303b53;
-  border-radius: 20px;
-  padding: 9px;
+  max-width: 125px; background: #151d30; color: white;
+  border: 1px solid #303b53; border-radius: 20px; padding: 9px;
 }
-
-.status {
-  font-size: 11px;
-  color: #8d9bb4;
-}
-
-main {
-  flex: 1;
-  overflow-y: auto;
-  padding: 18px 14px;
-}
-
-.welcome {
-  margin: 100px auto;
-  text-align: center;
-}
-
-.welcome img {
-  width: 85px;
-  height: 85px;
-  object-fit: contain;
-}
-
-.welcome h1 {
-  font-size: 27px;
-  margin: 15px 0 8px;
-}
-
-.welcome p {
-  color: #94a2bb;
-  font-size: 14px;
-}
-
-#messages {
-  max-width: 760px;
-  margin: auto;
-}
-
+main { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 14px; }
+.welcome { margin: 75px auto; text-align: center; }
+.welcome img { width: 85px; height: 85px; object-fit: contain; }
+.welcome h1 { font-size: 27px; margin: 15px 0 8px; }
+.welcome p { color: #94a2bb; font-size: 14px; }
+#messages { max-width: 760px; margin: auto; display: flex; flex-direction: column; gap: 12px; }
 .message {
-  padding: 13px 15px;
-  margin: 12px 0;
-  border-radius: 17px;
-  max-width: 88%;
-  line-height: 1.55;
-  white-space: pre-wrap;
+  padding: 13px 15px; margin: 0; border-radius: 17px;
+  max-width: 88%; line-height: 1.55; white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-
-.user {
-  background: #233653;
-  margin-left: auto;
-}
-
-.ai {
-  background: #141d30;
-  margin-right: auto;
-}
-
-.composer-wrap {
-  padding: 10px 12px 15px;
-  border-top: 1px solid #20283b;
-}
-
-.composer {
-  max-width: 760px;
-  margin: auto;
-  background: #151e30;
-  border: 1px solid #303d56;
-  border-radius: 25px;
-  padding: 9px;
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-}
-
-#prompt {
-  flex: 1;
-  min-width: 0;
-  max-height: 130px;
-  resize: none;
-  background: transparent;
-  border: 0;
-  outline: 0;
-  color: white;
-  font-size: 15px;
-  padding: 10px 2px;
-}
-
-.circle {
-  width: 39px;
-  height: 39px;
-  flex-shrink: 0;
-  border: 0;
-  border-radius: 50%;
-  background: #263651;
-  color: white;
-  font-size: 20px;
-}
-
-#send {
-  background: #75baff;
-  color: #07101d;
-}
-
-#plusMenu {
-  display: none;
-  max-width: 760px;
-  margin: 0 auto 9px;
-  padding: 12px;
-  background: #151e30;
-  border-radius: 17px;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.menu-item {
-  background: #202c42;
-  color: white;
-  border: 0;
-  border-radius: 12px;
-  padding: 13px;
-  text-align: left;
-}
-
-#screenArea {
-  display: none;
-  max-width: 760px;
-  margin: 10px auto;
-  padding: 10px;
-  background: #111a2b;
-  border-radius: 15px;
-}
-
-#screenVideo {
-  width: 100%;
-  max-height: 250px;
-}
-
-.footer-note {
-  text-align: center;
-  color: #73819a;
-  font-size: 10px;
-  margin-top: 9px;
-}
+.user { background: #233653; margin-left: auto; }
+.ai { background: #141d30; margin-right: auto; }
+.composer-wrap { padding: 10px 12px 15px; border-top: 1px solid #20283b; }
+.composer { max-width: 760px; margin: auto; background: #151e30;
+  border: 1px solid #303d56; border-radius: 25px; padding: 9px;
+  display: flex; align-items: flex-end; gap: 8px; }
+#prompt { flex: 1; min-width: 0; max-height: 130px; resize: none;
+  background: transparent; border: 0; outline: 0; color: white;
+  font-size: 15px; padding: 10px 2px; font-family: inherit; }
+.circle { width: 39px; height: 39px; flex-shrink: 0; border: 0;
+  border-radius: 50%; background: #263651; color: white; font-size: 20px; }
+#send { background: #75baff; color: #07101d; }
+button { cursor: pointer; }
+button:disabled { opacity: .55; cursor: wait; }
+#plusMenu { display: none; max-width: 760px; margin: 0 auto 9px;
+  padding: 12px; background: #151e30; border-radius: 17px;
+  grid-template-columns: 1fr 1fr; gap: 8px; }
+.menu-item { background: #202c42; color: white; border: 0;
+  border-radius: 12px; padding: 13px; text-align: left; }
+#screenArea { display: none; max-width: 760px; margin: 10px auto;
+  padding: 10px; background: #111a2b; border-radius: 15px; }
+#screenVideo { width: 100%; max-height: 250px; }
+#stopScreen { margin: 8px 0; padding: 8px 12px; border: 0;
+  border-radius: 10px; background: #263651; color: white; }
+.footer-note { text-align: center; color: #73819a; font-size: 10px; margin-top: 9px; }
+@media (max-width: 420px) { #status { max-width: 85px; } select { max-width: 105px; } }
 </style>
 </head>
-
 <body>
-
 <header>
   <div class="brand">
-    <img src="file_00000000ce308211bc6b16401392edca.png">
+    <img src="file_00000000ce308211bc6b16401392edca.png" alt="NEXORA logo">
     <div class="brand-name">NEXORA <span>AI</span></div>
   </div>
-
   <div class="header-right">
-    <span class="status" id="status">Starting...</span>
-    <select id="service">
+    <span id="status" role="status" aria-live="polite">Ready to load</span>
+    <select id="service" aria-label="Choose AI service">
       <option value="nexora">NEXORA</option>
       <option value="chatgpt">ChatGPT</option>
       <option value="fiesta">AI Fiesta</option>
     </select>
   </div>
 </header>
-
 <main id="chat">
   <div class="welcome" id="welcome">
-    <img src="file_00000000ce308211bc6b16401392edca.png">
+    <img src="file_00000000ce308211bc6b16401392edca.png" alt="">
     <h1>How can I help you?</h1>
     <p>See. Listen. Understand.</p>
   </div>
-
   <div id="messages"></div>
-
   <section id="screenArea">
-    <p>Screen sharing active</p>
-    <button id="stopScreen">Stop sharing</button>
+    <p>Screen sharing preview is active.</p>
+    <button id="stopScreen" type="button">Stop sharing</button>
     <video id="screenVideo" autoplay muted playsinline></video>
   </section>
 </main>
-
 <div class="composer-wrap">
   <div id="plusMenu">
-    <button class="menu-item" data-action="photos">🖼️ Photos</button>
-    <button class="menu-item" data-action="files">📎 Files</button>
-    <button class="menu-item" data-action="camera">📷 Camera</button>
-    <button class="menu-item" data-action="screen">📱 Share screen</button>
-    <button class="menu-item" data-action="voice">🎙️ Voice mode</button>
-    <button class="menu-item" data-action="service">✨ Choose AI</button>
+    <button class="menu-item" type="button" data-action="photos">🖼️ Photos</button>
+    <button class="menu-item" type="button" data-action="files">📎 Files</button>
+    <button class="menu-item" type="button" data-action="camera">📷 Camera</button>
+    <button class="menu-item" type="button" data-action="screen">📱 Share screen</button>
+    <button class="menu-item" type="button" data-action="voice">🎙️ Voice mode</button>
+    <button class="menu-item" type="button" data-action="service">✨ Choose AI</button>
   </div>
-
   <div class="composer">
-    <button class="circle" id="plus">+</button>
-    <textarea id="prompt" rows="1"
-      placeholder="Message NEXORA..."></textarea>
-    <button class="circle" id="mic">🎙️</button>
-    <button class="circle" id="send">↑</button>
+    <button class="circle" id="plus" type="button" aria-label="Open attachments">+</button>
+    <textarea id="prompt" rows="1" placeholder="Message NEXORA..." aria-label="Message NEXORA"></textarea>
+    <button class="circle" id="mic" type="button" aria-label="Voice input">🎙️</button>
+    <button class="circle" id="send" type="button" aria-label="Send message">↑</button>
   </div>
-
   <input id="fileInput" type="file" hidden>
-  <div class="footer-note">
-    NEXORA AI can make mistakes. Check important information.
-  </div>
+  <div class="footer-note">NEXORA AI can make mistakes. Check important information.</div>
 </div>
-  <script type="module">
+<script type="module">
 const statusEl = document.getElementById("status");
 const promptEl = document.getElementById("prompt");
 const sendBtn = document.getElementById("send");
 const messagesEl = document.getElementById("messages");
 const welcomeEl = document.getElementById("welcome");
 const serviceEl = document.getElementById("service");
+const chatEl = document.getElementById("chat");
+const plusMenu = document.getElementById("plusMenu");
+const fileInput = document.getElementById("fileInput");
+const screenArea = document.getElementById("screenArea");
+const screenVideo = document.getElementById("screenVideo");
 
+const MODEL_ID = "onnx-community/SmolLM2-135M-Instruct-ONNX-MHA";
 let aiGenerator = null;
 let aiLoadingPromise = null;
-let conversation = [];
+let conversation = [
+  { role: "system", content: "You are NEXORA, a helpful, clear and honest AI assistant. If you do not know something, say so." }
+];
+let screenStream = null;
 
 function addMessage(text, type) {
   welcomeEl.style.display = "none";
-
   const div = document.createElement("div");
   div.className = "message " + type;
   div.textContent = text;
-
   messagesEl.appendChild(div);
-  document.getElementById("chat").scrollTop =
-    document.getElementById("chat").scrollHeight;
-
+  chatEl.scrollTop = chatEl.scrollHeight;
   return div;
 }
+
 function loadAI() {
   if (aiGenerator) return Promise.resolve(aiGenerator);
-
   if (aiLoadingPromise) return aiLoadingPromise;
 
   statusEl.textContent = "Loading AI...";
-
   aiLoadingPromise = (async () => {
     const { pipeline } = await import(
       "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2"
     );
-
-    const generator = await pipeline(
-      "text-generation",
-      "onnx-community/SmolLM2-135M-Instruct-ONNX-MHA"
-    );
-
-    if (typeof generator !== "function") {
-      throw new Error("AI pipeline did not initialize correctly.");
+    if (typeof pipeline !== "function") {
+      throw new Error("Transformers.js pipeline was not found.");
     }
-
+    const generator = await pipeline("text-generation", MODEL_ID);
+    if (typeof generator !== "function") {
+      throw new Error("The model pipeline did not initialize correctly.");
+    }
     aiGenerator = generator;
     statusEl.textContent = "NEXORA ready";
-
     return aiGenerator;
   })().catch(error => {
     statusEl.textContent = "AI unavailable";
@@ -326,76 +169,55 @@ function loadAI() {
   }).finally(() => {
     aiLoadingPromise = null;
   });
-
   return aiLoadingPromise;
 }
+
 async function sendMessage() {
   const text = promptEl.value.trim();
-
   if (!text || sendBtn.disabled) return;
 
   if (serviceEl.value === "chatgpt") {
-    window.open("https://chatgpt.com/", "_blank");
+    window.open("https://chatgpt.com/", "_blank", "noopener");
+    addMessage("ChatGPT opened in a new tab. This is a separate service.", "ai");
     return;
   }
-
   if (serviceEl.value === "fiesta") {
-    addMessage("AI Fiesta is not connected yet.", "ai");
+    addMessage("AI Fiesta is not connected to NEXORA yet.", "ai");
     return;
   }
-
-  addMessage(text, "user");
 
   promptEl.value = "";
   promptEl.style.height = "auto";
-
-  const reply = addMessage("Thinking...", "ai");
+  addMessage(text, "user");
+  const reply = addMessage("Preparing NEXORA...", "ai");
   sendBtn.disabled = true;
 
   try {
-    if (!aiGenerator) {
-      await loadAI();
-    }
+    const generator = await loadAI();
+    statusEl.textContent = "Generating...";
+    conversation.push({ role: "user", content: text });
 
-    conversation.push({
-      role: "user",
-      content: text
-    });
-
-    const result = await aiGenerator(conversation, {
+    const result = await generator(conversation, {
       max_new_tokens: 120,
       do_sample: false
     });
 
-    const output = result[0].generated_text;
-
+    const generated = result?.[0]?.generated_text;
     let answer = "";
-
-    if (Array.isArray(output)) {
-      answer = output[output.length - 1]?.content || "";
-    } else {
-      answer = String(output);
+    if (Array.isArray(generated)) {
+      answer = generated[generated.length - 1]?.content || "";
+    } else if (typeof generated === "string") {
+      answer = generated;
     }
-
-    if (!answer.trim()) {
-      answer = "I couldn't generate a response. Please try again.";
-    }
+    answer = answer.trim();
+    if (!answer) answer = "I couldn't generate a reply. Please try again.";
 
     reply.textContent = answer;
-
-    conversation.push({
-      role: "assistant",
-      content: answer
-    });
-
+    conversation.push({ role: "assistant", content: answer });
     statusEl.textContent = "NEXORA ready";
-
   } catch (error) {
-    console.error("Send error:", error);
-
-    reply.textContent =
-      "NEXORA couldn't respond: " + error.message;
-
+    console.error("NEXORA error:", error);
+    reply.textContent = "NEXORA couldn't respond: " + (error?.message || String(error));
     statusEl.textContent = "Connection error";
   } finally {
     sendBtn.disabled = false;
@@ -403,124 +225,70 @@ async function sendMessage() {
 }
 
 sendBtn.addEventListener("click", sendMessage);
-
 promptEl.addEventListener("keydown", event => {
   if (event.key === "Enter" && !event.shiftKey) {
     event.preventDefault();
     sendMessage();
   }
 });
-
 promptEl.addEventListener("input", () => {
   promptEl.style.height = "auto";
-  promptEl.style.height =
-    Math.min(promptEl.scrollHeight, 130) + "px";
+  promptEl.style.height = Math.min(promptEl.scrollHeight, 130) + "px";
 });
-    // PLUS MENU
-const plusMenu = document.getElementById("plusMenu");
-const fileInput = document.getElementById("fileInput");
 
 document.getElementById("plus").addEventListener("click", () => {
-  plusMenu.style.display =
-    plusMenu.style.display === "grid" ? "none" : "grid";
+  plusMenu.style.display = plusMenu.style.display === "grid" ? "none" : "grid";
 });
 
-// MENU OPTIONS
 document.querySelectorAll(".menu-item").forEach(button => {
   button.addEventListener("click", async () => {
     const action = button.dataset.action;
     plusMenu.style.display = "none";
-
     if (action === "photos") {
       fileInput.accept = "image/*";
       fileInput.removeAttribute("capture");
       fileInput.click();
-    }
-
-    if (action === "files") {
+    } else if (action === "files") {
       fileInput.accept = "*/*";
       fileInput.removeAttribute("capture");
       fileInput.click();
-    }
-
-    if (action === "camera") {
+    } else if (action === "camera") {
       fileInput.accept = "image/*";
       fileInput.setAttribute("capture", "environment");
       fileInput.click();
-    }
-
-    if (action === "screen") {
+    } else if (action === "screen") {
       await startScreenShare();
-    }
-
-    if (action === "voice") {
+    } else if (action === "voice") {
       startVoiceInput();
-    }
-
-    if (action === "service") {
+    } else if (action === "service") {
       serviceEl.focus();
     }
   });
 });
 
-// FILE SELECTION
 fileInput.addEventListener("change", () => {
-  if (!fileInput.files.length) return;
-
-  const names = Array.from(fileInput.files)
-    .map(file => file.name)
-    .join(", ");
-
+  if (!fileInput.files || fileInput.files.length === 0) return;
+  const names = Array.from(fileInput.files).map(file => file.name).join(", ");
   addMessage("Selected: " + names, "user");
-
-  addMessage(
-    "Your file is selected. File understanding will need to be connected separately.",
-    "ai"
-  );
-
+  addMessage("Files can be selected, but NEXORA file and image analysis is not connected yet.", "ai");
   fileInput.value = "";
 });
 
-// SCREEN SHARING
-const screenArea = document.getElementById("screenArea");
-const screenVideo = document.getElementById("screenVideo");
-
-let screenStream = null;
-
 async function startScreenShare() {
-  if (!navigator.mediaDevices?.getDisplayMedia) {
-    addMessage(
-      "Screen sharing is not supported in this browser.",
-      "ai"
-    );
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+    addMessage("Screen sharing is not supported in this browser.", "ai");
     return;
   }
-
   try {
-    screenStream = await navigator.mediaDevices.getDisplayMedia({
-      video: true,
-      audio: false
-    });
-
+    screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
     screenVideo.srcObject = screenStream;
     screenArea.style.display = "block";
-
     const track = screenStream.getVideoTracks()[0];
-
-    track.addEventListener("ended", stopScreenShare);
-
-    addMessage(
-      "Screen sharing started. Your selected screen is displayed in the preview. NEXORA does not yet analyze the shared screen.",
-      "ai"
-    );
-
+    if (track) track.addEventListener("ended", stopScreenShare, { once: true });
+    addMessage("Screen sharing preview started. NEXORA does not analyze the shared screen yet.", "ai");
   } catch (error) {
-    console.error(error);
-
-    addMessage(
-      "Screen sharing was cancelled or is unavailable.",
-      "ai"
-    );
+    console.error("Screen sharing error:", error);
+    addMessage("Screen sharing was cancelled or is unavailable.", "ai");
   }
 }
 
@@ -529,71 +297,40 @@ function stopScreenShare() {
     screenStream.getTracks().forEach(track => track.stop());
     screenStream = null;
   }
-
   screenVideo.srcObject = null;
   screenArea.style.display = "none";
 }
+document.getElementById("stopScreen").addEventListener("click", stopScreenShare);
 
-document.getElementById("stopScreen")
-  .addEventListener("click", stopScreenShare);
-
-// VOICE INPUT
 function startVoiceInput() {
-  const SpeechRecognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
-
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRecognition) {
-    addMessage(
-      "Voice input is not supported in this browser.",
-      "ai"
-    );
+    addMessage("Voice input is not supported in this browser.", "ai");
     return;
   }
-
   const recognition = new SpeechRecognition();
-
   recognition.lang = "en-IN";
   recognition.interimResults = false;
-
   recognition.onresult = event => {
     promptEl.value = event.results[0][0].transcript;
     promptEl.focus();
   };
-
   recognition.onerror = event => {
-    addMessage(
-      "Voice input error: " + event.error,
-      "ai"
-    );
+    addMessage("Voice input error: " + event.error, "ai");
   };
-
   recognition.start();
 }
+document.getElementById("mic").addEventListener("click", startVoiceInput);
 
-document.getElementById("mic")
-  .addEventListener("click", startVoiceInput);
-
-// AI SERVICE SELECTOR
 serviceEl.addEventListener("change", () => {
   if (serviceEl.value === "chatgpt") {
-    window.open("https://chatgpt.com/", "_blank");
-  }
-
-  if (serviceEl.value === "fiesta") {
-    addMessage(
-      "AI Fiesta is not connected yet.",
-      "ai"
-    );
+    window.open("https://chatgpt.com/", "_blank", "noopener");
+  } else if (serviceEl.value === "fiesta") {
+    addMessage("AI Fiesta is not connected to NEXORA yet.", "ai");
   }
 });
-
-// START NEXORA
-loadAI().catch(error => {
-  console.error("Startup error:", error);
-});
-
 </script>
 </body>
 </html>
+
 

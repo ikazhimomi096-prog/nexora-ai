@@ -126,7 +126,7 @@ const fileInput = document.getElementById("fileInput");
 const screenArea = document.getElementById("screenArea");
 const screenVideo = document.getElementById("screenVideo");
 
-const MODEL_ID = "onnx-community/Qwen2.5-0.5B-Instruct";
+const MODEL_ID = "onnx-community/SmolLM2-135M-Instruct-ONNX-MHA";
 let aiGenerator = null;
 let aiLoadingPromise = null;
 let conversation = [
@@ -169,10 +169,9 @@ function loadAI() {
     }
 
     const generator = await pipeline(
-      "text-generation",
-      MODEL_ID,
-      { dtype: "q4" }
-    );
+  "text-generation",
+  MODEL_ID
+);
 
     if (typeof generator !== "function") {
       throw new Error("The model pipeline did not initialize correctly.");

@@ -197,7 +197,7 @@ async function sendMessage() {
     statusEl.textContent = "Generating...";
     conversation.push({ role: "user", content: text });
 
-    const result = await generator(conversation, {
+    const result = await generator(text, {
       max_new_tokens: 120,
       do_sample: false
     });

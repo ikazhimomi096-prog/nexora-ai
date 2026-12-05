@@ -133,7 +133,7 @@ let conversation = [
 { role: "system", content: "You are NEXORA, an intelligent AI assistant. Answer the user's exact question directly. Be accurate, clear, helpful and concise. For simple maths, calculate the answer. For greetings, greet naturally. Never invent a different question or discuss translations unless asked." }
 ];
 
-  promptEl.valulet screenStream = null;
+let screenStream = null;
 
 function addMessage(text, type) {
   welcomeEl.style.display = "none";
@@ -213,7 +213,8 @@ async function sendMessage() {
     );
     return;
   }
-promptEl.value = "";
+
+  promptEl.value = "";
   promptEl.style.height = "auto";
 
   addMessage(text, "user");
@@ -375,15 +376,9 @@ function startVoiceInput() {
   };
   recognition.start();
 }
-document.getElementById("mic").addEventListener("click", startVoiceInput);
 
-serviceEl.addEventListener("change", () => {
-  if (serviceEl.value === "chatgpt") {
-    window.open("https://chatgpt.com/", "_blank", "noopener");
-  } else if (serviceEl.value === "fiesta") {
-    addMessage("AI Fiesta is not connected to NEXORA yet.", "ai");
-  }
-});
+  document.getElementById("mic").addEventListener("click", startVoiceInput);
+
 </script>
 </body>
 </html>
